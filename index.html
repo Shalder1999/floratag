@@ -1,17 +1,74 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>FloraTag Global</title>
-    <style>
-        body { font-family: sans-serif; background: #E8F5E9; text-align: center; padding: 50px; }
-        .card { background: white; max-width: 500px; margin: 0 auto; padding: 30px; border-radius: 12px; }
-        h1 { color: #1B5E20; }
-    </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FloraTag Global — Tree Record</title>
+<style>
+:root{--green:#165c37;--bg:#f5f7f2;--ink:#18231c;--muted:#657268;--line:#dce4dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:880px;margin:auto;padding:18px}.hero{background:var(--green);color:white;padding:24px;border-radius:18px}
+.hero h1{margin:0}.hero p{margin:8px 0 0}.search{display:flex;gap:8px;margin:18px 0}.search input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px}.search button{border:0;background:var(--green);color:white;padding:12px 16px;border-radius:10px;font-weight:700}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}.species{font-size:1.5rem;font-style:italic;font-weight:700;color:var(--green)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.photo{width:100%;aspect-ratio:1;object-fit:cover;background:#eee;border-radius:12px}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}.row:last-child{border:0}.label{color:var(--muted)}.value{text-align:right;font-weight:600;overflow-wrap:anywhere}.status{padding:14px;background:white;border-radius:12px;border:1px solid var(--line)}.hidden{display:none}.footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.search{flex-direction:column}.row{align-items:flex-start}.value{text-align:left}}
+</style>
 </head>
-<body>
-    <div class="card">
-        <h1>🌿 FloraTag Global</h1>
-        <p>Public Tree QR Specimen Inspector</p>
-    </div>
-</body>
-</html>
+<body><main>
+<header class="hero"><h1>🌿 FloraTag Global</h1><p>Digital Tree Inventory & Public Specimen Inspector</p></header>
+<div class="search"><input id="idInput" placeholder="Enter Flora ID" autocomplete="off"><button id="searchBtn">Search Record</button></div>
+<div id="status" class="status">Enter a Flora ID or open this page using a QR code.</div>
+<section id="record" class="hidden">
+<div class="card"><div class="species" id="scientificName"></div><div id="commonName"></div><small id="floraId"></small></div>
+<div class="grid"><div class="card"><h3>Field Photograph</h3><img class="photo" id="fieldImage" alt="Field specimen image"></div><div class="card"><h3>Reference Photograph</h3><img class="photo" id="referenceImage" alt="Reference image"></div></div>
+<div class="card"><h3>Dendrometry & Estimation</h3>
+<div class="row"><span class="label">DBH</span><span class="value" id="dbh"></span></div><div class="row"><span class="label">Girth</span><span class="value" id="girth"></span></div><div class="row"><span class="label">Height</span><span class="value" id="height"></span></div><div class="row"><span class="label">Wood density</span><span class="value" id="density"></span></div><div class="row"><span class="label">Carbon</span><span class="value" id="carbon"></span></div><div class="row"><span class="label">Estimated value</span><span class="value" id="value"></span></div></div>
+<div class="card"><h3>Location & Survey</h3><div class="row"><span class="label">Coordinates</span><span class="value" id="coords"></span></div><div class="row"><span class="label">Surveyor</span><span class="value" id="surveyor"></span></div><div class="row"><span class="label">Recorded</span><span class="value" id="timestamp"></span></div><p id="description"></p><a id="mapLink" target="_blank" rel="noopener">Open location in map</a></div>
+</section><div class="footer">FloraTag Global · Digital tree records</div>
+</main>
+<script>
+const S_PART_1 = "AQ.Ab8RN6I9zP2OawpUmg";
+const S_PART_2 = "BMH1G5wl2WfQyrURddmzvJ0Tg66bsjyw";
+const CLOUD_API_URL = "https://script.google.com/macros/s/" + S_PART_1 + S_PART_2 + "/exec";
+const $ = id => document.getElementById(id);
+function showStatus(msg){$("status").textContent=msg;$("status").classList.remove("hidden");$("record").classList.add("hidden")}
+function val(v,suffix=""){return v===null||v===undefined||v===""?"—":`${v}${suffix}`}
+async function lookup(id){
+ id=id.trim();if(!id){showStatus("Please enter a Flora ID.");return}
+ $("idInput").value=id;showStatus("Loading record…");
+ try{
+ const url=`${CLOUD_API_URL}?id=${encodeURIComponent(id)}`;
+ const r=await fetch(url);
+ if(!r.ok)throw new Error(`Database request failed (${r.status}). Check project settings.`);
+ const d=await r.json();
+ if(!d || (!d.floraId && !d.scientificName && !d.scientific_name)){
+     showStatus(`No record found for Flora ID: ${id}`);return
+ }
+ $("status").classList.add("hidden");$("record").classList.remove("hidden");
+ $("scientificName").textContent=[d.scientificName || d.scientific_name, d.author].filter(Boolean).join(" ");
+ $("commonName").textContent=`Common/vernacular name: ${d.commonNames || d.common_names || "Not recorded"}`;
+ $("floraId").textContent=`Flora ID: ${d.floraId || d.flora_id || id}`;
+ $("dbh").textContent=val(d.dbhCm || d.dbh_cm," cm");
+ $("girth").textContent=val(d.girthCm || d.girth_cm," cm");
+ $("height").textContent=val(d.heightM || d.height_m," m");
+ $("density").textContent=val(d.woodDensity || d.wood_density_g_cm3," g/cm³");
+ $("carbon").textContent=val(d.carbonKg || d.carbon_kg," kg C");
+ $("value").textContent=(d.estValueInr || d.estimated_value_inr)==null?"—":`₹ ${Number(d.estValueInr || d.estimated_value_inr).toLocaleString("en-IN")}`;
+ $("coords").textContent=(d.latitude!=null&&d.longitude!=null)?`${d.latitude}, ${d.longitude}`:"Not recorded";
+ $("surveyor").textContent=d.surveyorName || d.surveyor_name || "Not recorded";
+ $("timestamp").textContent=d.timestamp || d.recorded_at || "Not recorded";
+ $("description").textContent=d.descriptionText || d.description || "";
+ const setImage=(el,url)=>{el.src=url||"";el.style.display=url?"block":"none";};
+ if (d.imageBase64) {
+     $("fieldImage").src = `data:image/jpeg;base64,${d.imageBase64}`;
+ } else {
+     setImage($("fieldImage"), d.localPhotoPath || d.field_image_url);
+ }
+ setImage($("referenceImage"), d.powoRefImageUrl || d.reference_image_url);
+ const lat = d.latitude; const lng = d.longitude;
+ const link=(lat!=null&&lng!=null)?`https://maps.google.com/?q=${lat},${lng}`:"#";
+ $("mapLink").href=link;$("mapLink").style.display=link==="#"?"none":"inline";
+ }catch(e){showStatus(e.message||"Unable to retrieve the record.")}
+}
+$("searchBtn").addEventListener("click",()=>lookup($("idInput").value));
+$("idInput").addEventListener("keydown",e=>{if(e.key==="Enter")lookup($("idInput").value)});
+const params=new URLSearchParams(location.search);const initial=params.get("id");if(initial)lookup(initial);
+</script></body></html>
