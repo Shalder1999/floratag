@@ -1,54 +1,206 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FloraTag Global — Tree Record</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FloraTag Global | Tree Record</title>
 
 <style>
-:root{
---green:#165c37;
---bg:#f5f7f2;
---ink:#18231c;
---muted:#657268;
---line:#dce4dc
+:root {
+    --green: #165c37;
+    --green2: #237448;
+    --bg: #f5f7f2;
+    --ink: #18231c;
+    --muted: #657268;
+    --line: #dce4dc;
+    --white: #ffffff;
+    --danger: #b42318;
 }
-*{box-sizing:border-box}
-body{
-margin:0;background:var(--bg);color:var(--ink);
-font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif
+
+* {
+    box-sizing: border-box;
 }
-main{max-width:880px;margin:auto;padding:18px}
-.hero{background:var(--green);color:white;padding:24px;border-radius:18px}
-.hero h1{margin:0}
-.hero p{margin:8px 0 0}
-.search{display:flex;gap:8px;margin:18px 0}
-.search input{
-flex:1;min-width:0;padding:12px;border:1px solid var(--line);
-border-radius:10px;font-size:16px
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
-.search button{
-border:0;background:var(--green);color:white;
-padding:12px 16px;border-radius:10px;font-weight:700;cursor:pointer
+
+main {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
 }
-.card{background:white;border:1px solid var(--line);
-border-radius:14px;padding:18px;margin:14px 0}
-.species{font-size:1.5rem;font-style:italic;font-weight:700;color:var(--green)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.photo{width:100%;aspect-ratio:1;object-fit:cover;background:#eee;border-radius:12px}
-.row{display:flex;justify-content:space-between;gap:12px;
-padding:9px 0;border-bottom:1px dashed var(--line)}
-.row:last-child{border:0}
-.label{color:var(--muted)}
-.value{text-align:right;font-weight:600;overflow-wrap:anywhere}
-.status{padding:14px;background:white;border-radius:12px;border:1px solid var(--line)}
-.hidden{display:none}
-.footer{text-align:center;color:var(--muted);font-size:12px;margin:28px 0}
-@media(max-width:620px){
-.grid{grid-template-columns:1fr}
-.search{flex-direction:column}
-.row{align-items:flex-start}
-.value{text-align:left}
+
+.hero {
+    background: var(--green);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+}
+
+.hero h1 {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.hero p {
+    margin: 10px 0 0;
+}
+
+.search {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 16px;
+    background: white;
+}
+
+button {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--green2);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 16px 0;
+}
+
+.status {
+    background: white;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin: 15px 0;
+    overflow-wrap: anywhere;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.species {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--green);
+    margin-bottom: 8px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.photo {
+    width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #f0f2ef;
+    display: none;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--line);
+}
+
+.row:last-child {
+    border-bottom: none;
+}
+
+.label {
+    color: var(--muted);
+}
+
+.value {
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    margin: 30px 0;
+    font-size: 13px;
+}
+
+.error {
+    color: var(--danger);
+}
+
+.loading {
+    color: var(--green);
+}
+
+a {
+    color: var(--green);
+    font-weight: 600;
+}
+
+@media(max-width:650px) {
+    main {
+        padding: 12px;
+    }
+
+    .hero {
+        padding: 22px;
+    }
+
+    .hero h1 {
+        font-size: 1.5rem;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search {
+        flex-direction: column;
+    }
+
+    .row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .value {
+        text-align: left;
+    }
 }
 </style>
 </head>
@@ -57,88 +209,240 @@ padding:9px 0;border-bottom:1px dashed var(--line)}
 <main>
 
 <header class="hero">
-<h1>🌿 FloraTag Global</h1>
-<p>Digital Tree Inventory & Public Specimen Inspector</p>
+    <h1>🌿 FloraTag Global</h1>
+    <p>Digital Tree Inventory & Public Specimen Inspector</p>
 </header>
 
 <div class="search">
-<input id="idInput" placeholder="Enter Flora ID" autocomplete="off">
-<button id="searchBtn">Search Record</button>
+    <input
+        id="idInput"
+        type="text"
+        placeholder="Enter Flora ID"
+        autocomplete="off"
+    >
+    <button id="searchBtn">Search Record</button>
 </div>
 
 <div id="status" class="status">
-Enter a Flora ID or open this page using a QR code.
+    Enter a Flora ID or scan a FloraTag QR code.
 </div>
 
 <section id="record" class="hidden">
 
-<div class="card">
-<div class="species" id="scientificName"></div>
-<div id="commonName"></div>
-<small id="floraId"></small>
-</div>
+    <div class="card">
+        <div class="species" id="scientificName"></div>
+        <div id="commonName"></div>
+        <small id="floraId"></small>
+    </div>
 
-<div class="grid">
-<div class="card">
-<h3>Field Photograph</h3>
-<img class="photo" id="fieldImage" alt="Field specimen image">
-</div>
+    <div class="grid">
 
-<div class="card">
-<h3>Reference Photograph</h3>
-<img class="photo" id="referenceImage" alt="Reference image">
-</div>
-</div>
+        <div class="card">
+            <h3>Field Photograph</h3>
+            <img id="fieldImage" class="photo" alt="Field photograph">
+            <div id="fieldImageMessage"></div>
+        </div>
 
-<div class="card">
-<h3>Dendrometry & Estimation</h3>
+        <div class="card">
+            <h3>Reference Photograph</h3>
+            <img id="referenceImage" class="photo" alt="Reference photograph">
+            <div id="referenceImageMessage"></div>
+        </div>
 
-<div class="row"><span class="label">DBH</span><span class="value" id="dbh"></span></div>
-<div class="row"><span class="label">Girth</span><span class="value" id="girth"></span></div>
-<div class="row"><span class="label">Height</span><span class="value" id="height"></span></div>
-<div class="row"><span class="label">Wood density</span><span class="value" id="density"></span></div>
-<div class="row"><span class="label">Carbon</span><span class="value" id="carbon"></span></div>
-<div class="row"><span class="label">Estimated value</span><span class="value" id="value"></span></div>
-</div>
+    </div>
 
-<div class="card">
-<h3>Location & Survey</h3>
+    <div class="card">
+        <h3>Dendrometry & Estimation</h3>
 
-<div class="row"><span class="label">Coordinates</span><span class="value" id="coords"></span></div>
-<div class="row"><span class="label">Surveyor</span><span class="value" id="surveyor"></span></div>
-<div class="row"><span class="label">Recorded</span><span class="value" id="timestamp"></span></div>
+        <div class="row">
+            <span class="label">DBH</span>
+            <span class="value" id="dbh"></span>
+        </div>
 
-<p id="description"></p>
-<a id="mapLink" target="_blank" rel="noopener">Open location in map</a>
-</div>
+        <div class="row">
+            <span class="label">Girth</span>
+            <span class="value" id="girth"></span>
+        </div>
+
+        <div class="row">
+            <span class="label">Height</span>
+            <span class="value" id="height"></span>
+        </div>
+
+        <div class="row">
+            <span class="label">Wood density</span>
+            <span class="value" id="density"></span>
+        </div>
+
+        <div class="row">
+            <span class="label">Carbon</span>
+            <span class="value" id="carbon"></span>
+        </div>
+
+        <div class="row">
+            <span class="label">Estimated value</span>
+            <span class="value" id="value"></span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Location & Survey</h3>
+
+        <div class="row">
+            <span class="label">Coordinates</span>
+            <span class="value" id="coords"></span>
+        </div>
+
+        <div class="row">
+            <span class="label">Surveyor</span>
+            <span class="value" id="surveyor"></span>
+        </div>
+
+        <div class="row">
+            <span class="label">Recorded</span>
+            <span class="value" id="timestamp"></span>
+        </div>
+
+        <p id="description"></p>
+
+        <a id="mapLink" target="_blank" rel="noopener">
+            Open location in Google Maps
+        </a>
+    </div>
 
 </section>
 
 <div class="footer">
-FloraTag Global · Digital tree records
+    FloraTag Global · Digital tree records
 </div>
 
 </main>
 
 <script>
 const SUPABASE_URL = "https://xigltjihhvoqhyryvvuf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_DyuZQ3gHVNlb0IpTPsgwCQ_tBRyIFKr";
+
+const SUPABASE_KEY =
+"sb_publishable_DyuZQ3gHVNlb0IpTPsgwCQ_tBRyIFKr";
 
 const $ = id => document.getElementById(id);
 
-function showStatus(msg) {
-    $("status").textContent = msg;
+function showStatus(message, type = "") {
+    $("status").textContent = message;
+    $("status").className = "status " + type;
     $("status").classList.remove("hidden");
     $("record").classList.add("hidden");
 }
 
-function val(v, suffix = "") {
-    return v === null || v === undefined || v === ""
-        ? "—"
-        : `${v}${suffix}`;
+function val(value, suffix = "") {
+    if (value === null || value === undefined || value === "") {
+        return "Not recorded";
+    }
+
+    return value + suffix;
+}
+
+function setImage(element, messageElement, imageUrl) {
+    element.style.display = "none";
+    messageElement.textContent = "";
+
+    if (!imageUrl) {
+        messageElement.textContent = "Image not available.";
+        return;
+    }
+
+    element.onload = () => {
+        element.style.display = "block";
+        messageElement.textContent = "";
+    };
+
+    element.onerror = () => {
+        element.style.display = "none";
+        messageElement.textContent = "Image could not be loaded.";
+    };
+
+    element.src = imageUrl;
+}
+
+function renderTree(d) {
+
+    $("status").classList.add("hidden");
+    $("record").classList.remove("hidden");
+
+    $("scientificName").textContent =
+        [d.scientific_name, d.author]
+        .filter(Boolean)
+        .join(" ") || "Scientific name not recorded";
+
+    $("commonName").textContent =
+        "Common name: " +
+        (d.common_names || "Not recorded");
+
+    $("floraId").textContent =
+        "Flora ID: " + (d.flora_id || "Not recorded");
+
+    $("dbh").textContent = val(d.dbh_cm, " cm");
+
+    $("girth").textContent = val(d.girth_cm, " cm");
+
+    $("height").textContent = val(d.height_m, " m");
+
+    $("density").textContent =
+        val(d.wood_density_g_cm3, " g/cm³");
+
+    $("carbon").textContent =
+        val(d.carbon_kg, " kg C");
+
+    $("value").textContent =
+        d.estimated_value_inr == null
+        ? "Not recorded"
+        : "₹ " + Number(d.estimated_value_inr)
+                    .toLocaleString("en-IN");
+
+    $("coords").textContent =
+        d.latitude != null && d.longitude != null
+        ? d.latitude + ", " + d.longitude
+        : "Not recorded";
+
+    $("surveyor").textContent =
+        d.surveyor_name || "Not recorded";
+
+    $("timestamp").textContent =
+        d.recorded_at
+        ? new Date(d.recorded_at).toLocaleString()
+        : "Not recorded";
+
+    $("description").textContent =
+        d.description || "";
+
+    setImage(
+        $("fieldImage"),
+        $("fieldImageMessage"),
+        d.field_image_url
+    );
+
+    setImage(
+        $("referenceImage"),
+        $("referenceImageMessage"),
+        d.reference_image_url
+    );
+
+    if (d.latitude != null && d.longitude != null) {
+
+        $("mapLink").href =
+            "https://maps.google.com/?q=" +
+            d.latitude + "," + d.longitude;
+
+        $("mapLink").style.display = "inline";
+
+    } else {
+
+        $("mapLink").removeAttribute("href");
+        $("mapLink").style.display = "none";
+    }
 }
 
 async function lookup(id) {
+
     id = id.trim();
 
     if (!id) {
@@ -147,105 +451,69 @@ async function lookup(id) {
     }
 
     $("idInput").value = id;
-    showStatus("Loading record…");
+    $("searchBtn").disabled = true;
+
+    showStatus("Loading tree record…", "loading");
 
     try {
+
         const url =
-            `${SUPABASE_URL}/rest/v1/trees` +
-            `?flora_id=eq.${encodeURIComponent(id)}&select=*`;
+            SUPABASE_URL +
+            "/rest/v1/trees" +
+            "?flora_id=eq." +
+            encodeURIComponent(id) +
+            "&select=*";
 
         const response = await fetch(url, {
+
             method: "GET",
+
             headers: {
                 "apikey": SUPABASE_KEY,
-                "Authorization": `Bearer ${SUPABASE_KEY}`,
+                "Authorization": "Bearer " + SUPABASE_KEY,
                 "Accept": "application/json"
             }
         });
 
         if (!response.ok) {
+
             const errorText = await response.text();
+
             throw new Error(
-                `Supabase error ${response.status}: ${errorText}`
+                "Database error (" +
+                response.status +
+                "): " +
+                errorText
             );
         }
 
         const records = await response.json();
-        const d = records[0];
 
-        if (!d) {
-            showStatus(`No record found for Flora ID: ${id}`);
+        if (!records || records.length === 0) {
+
+            showStatus(
+                "No tree record was found for Flora ID: " + id
+            );
+
             return;
         }
 
-        $("status").classList.add("hidden");
-        $("record").classList.remove("hidden");
-
-        $("scientificName").textContent =
-            [d.scientific_name, d.author]
-            .filter(Boolean)
-            .join(" ");
-
-        $("commonName").textContent =
-            `Common/vernacular name: ${d.common_names || "Not recorded"}`;
-
-        $("floraId").textContent =
-            `Flora ID: ${d.flora_id || id}`;
-
-        $("dbh").textContent = val(d.dbh_cm, " cm");
-        $("girth").textContent = val(d.girth_cm, " cm");
-        $("height").textContent = val(d.height_m, " m");
-
-        $("density").textContent =
-            val(d.wood_density_g_cm3, " g/cm³");
-
-        $("carbon").textContent =
-            val(d.carbon_kg, " kg C");
-
-        $("value").textContent =
-            d.estimated_value_inr == null
-            ? "—"
-            : `₹ ${Number(d.estimated_value_inr).toLocaleString("en-IN")}`;
-
-        $("coords").textContent =
-            d.latitude != null && d.longitude != null
-            ? `${d.latitude}, ${d.longitude}`
-            : "Not recorded";
-
-        $("surveyor").textContent =
-            d.surveyor_name || "Not recorded";
-
-        $("timestamp").textContent =
-            d.recorded_at
-            ? new Date(d.recorded_at).toLocaleString()
-            : "Not recorded";
-
-        $("description").textContent =
-            d.description || "";
-
-        function setImage(el, imageUrl) {
-            el.src = imageUrl || "";
-            el.style.display = imageUrl ? "block" : "none";
-        }
-
-        setImage($("fieldImage"), d.field_image_url);
-        setImage($("referenceImage"), d.reference_image_url);
-
-        const lat = d.latitude;
-        const lng = d.longitude;
-
-        const mapLink =
-            lat != null && lng != null
-            ? `https://maps.google.com/?q=${lat},${lng}`
-            : "#";
-
-        $("mapLink").href = mapLink;
-        $("mapLink").style.display =
-            mapLink === "#" ? "none" : "inline";
+        renderTree(records[0]);
 
     } catch (error) {
-        console.error("FloraTag lookup error:", error);
-        showStatus(error.message || "Unable to retrieve record.");
+
+        console.error("FloraTag error:", error);
+
+        showStatus(
+            "Unable to connect to the database. " +
+            "Please try again later. " +
+            "Details: " + error.message,
+            "error"
+        );
+
+    } finally {
+
+        $("searchBtn").disabled = false;
     }
 }
 
@@ -253,17 +521,18 @@ $("searchBtn").addEventListener("click", () => {
     lookup($("idInput").value);
 });
 
-$("idInput").addEventListener("keydown", e => {
-    if (e.key === "Enter") {
+$("idInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
         lookup($("idInput").value);
     }
 });
 
-const params = new URLSearchParams(location.search);
-const initial = params.get("id");
+const params = new URLSearchParams(window.location.search);
 
-if (initial) {
-    lookup(initial);
+const initialID = params.get("id");
+
+if (initialID) {
+    lookup(initialID);
 }
 </script>
 
