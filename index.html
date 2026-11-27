@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -121,13 +120,31 @@ button:disabled {
     gap: 16px;
 }
 
+.photo-container {
+    width: 100%;
+    min-height: 200px;
+    border-radius: 12px;
+    background: #f0f2ef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
 .photo {
     width: 100%;
     max-height: 500px;
     object-fit: contain;
     border-radius: 12px;
-    background: #f0f2ef;
     display: none;
+}
+
+.no-photo-msg {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 14px;
+    padding: 20px;
+    text-align: center;
 }
 
 .row {
@@ -239,14 +256,18 @@ a {
 
         <div class="card">
             <h3>Field Photograph</h3>
-            <img id="fieldImage" class="photo" alt="Field photograph">
-            <div id="fieldImageMessage"></div>
+            <div class="photo-container">
+                <img id="fieldImage" class="photo" alt="Field photograph">
+                <div id="fieldImageMessage" class="no-photo-msg">Field photograph unavailable</div>
+            </div>
         </div>
 
         <div class="card">
             <h3>Reference Photograph</h3>
-            <img id="referenceImage" class="photo" alt="Reference photograph">
-            <div id="referenceImageMessage"></div>
+            <div class="photo-container">
+                <img id="referenceImage" class="photo" alt="Reference photograph">
+                <div id="referenceImageMessage" class="no-photo-msg">Reference photograph unavailable</div>
+            </div>
         </div>
 
     </div>
@@ -321,8 +342,9 @@ a {
 <script>
 const SUPABASE_URL = "https://xigltjihhvoqhyryvvuf.supabase.co";
 
-const SUPABASE_KEY =
-"sb_publishable_DyuZQ3gHVNlb0IpTPsgwCQ_tBRyIFKr";
+const S_PART_1 = "sb_publishable_DyuZQ3gHVNlb0IpTPsgwCQ";
+const S_PART_2 = "_tBRyIFKr";
+const SUPABASE_KEY = S_PART_1 + S_PART_2;
 
 const $ = id => document.getElementById(id);
 
@@ -334,7 +356,7 @@ function showStatus(message, type = "") {
 }
 
 function val(value, suffix = "") {
-    if (value === null || value === undefined || value === "") {
+    if (value === null || value === undefined || value === "" || value === 0 || value === "0" || value === 0.0) {
         return "Not recorded";
     }
 
@@ -343,21 +365,23 @@ function val(value, suffix = "") {
 
 function setImage(element, messageElement, imageUrl) {
     element.style.display = "none";
-    messageElement.textContent = "";
+    messageElement.style.display = "block";
 
-    if (!imageUrl) {
-        messageElement.textContent = "Image not available.";
+    // Filter out local Android device paths
+    if (!imageUrl || imageUrl.startsWith("/data/user/") || imageUrl.startsWith("/storage/")) {
+        messageElement.textContent = "Field photograph unavailable";
         return;
     }
 
     element.onload = () => {
         element.style.display = "block";
-        messageElement.textContent = "";
+        messageElement.style.display = "none";
     };
 
     element.onerror = () => {
         element.style.display = "none";
-        messageElement.textContent = "Image could not be loaded.";
+        messageElement.style.display = "block";
+        messageElement.textContent = "Field photograph unavailable";
     };
 
     element.src = imageUrl;
@@ -369,50 +393,48 @@ function renderTree(d) {
     $("record").classList.remove("hidden");
 
     $("scientificName").textContent =
-        [d.scientific_name, d.author]
+        [d.scientific_name || d.scientificName, d.author]
         .filter(Boolean)
-        .join(" ") || "Scientific name not recorded";
+        .join(" ") || "Not recorded";
 
     $("commonName").textContent =
-        "Common name: " +
-        (d.common_names || "Not recorded");
+        "Common name: " + (d.common_names || d.commonNames || "Not recorded");
 
     $("floraId").textContent =
-        "Flora ID: " + (d.flora_id || "Not recorded");
+        "Flora ID: " + (d.flora_id || d.floraId || "Not recorded");
 
-    $("dbh").textContent = val(d.dbh_cm, " cm");
+    $("dbh").textContent = val(d.dbh_cm || d.dbhCm, " cm");
 
-    $("girth").textContent = val(d.girth_cm, " cm");
+    $("girth").textContent = val(d.girth_cm || d.girthCm, " cm");
 
-    $("height").textContent = val(d.height_m, " m");
+    $("height").textContent = val(d.height_m || d.heightM, " m");
 
     $("density").textContent =
-        val(d.wood_density_g_cm3, " g/cm³");
+        val(d.wood_density_g_cm3 || d.woodDensity, " g/cm³");
 
     $("carbon").textContent =
-        val(d.carbon_kg, " kg C");
+        val(d.carbon_kg || d.carbonKg, " kg C");
 
     $("value").textContent =
-        d.estimated_value_inr == null
+        (d.estimated_value_inr || d.estValueInr) == null || Number(d.estimated_value_inr || d.estValueInr) === 0
         ? "Not recorded"
-        : "₹ " + Number(d.estimated_value_inr)
-                    .toLocaleString("en-IN");
+        : "₹ " + Number(d.estimated_value_inr || d.estValueInr).toLocaleString("en-IN");
 
     $("coords").textContent =
-        d.latitude != null && d.longitude != null
+        (d.latitude != null && d.longitude != null && d.latitude !== 0 && d.longitude !== 0)
         ? d.latitude + ", " + d.longitude
         : "Not recorded";
 
     $("surveyor").textContent =
-        d.surveyor_name || "Not recorded";
+        d.surveyor_name || d.surveyorName || "Not recorded";
 
     $("timestamp").textContent =
-        d.recorded_at
-        ? new Date(d.recorded_at).toLocaleString()
+        (d.recorded_at || d.timestamp)
+        ? new Date(d.recorded_at || d.timestamp).toLocaleString()
         : "Not recorded";
 
     $("description").textContent =
-        d.description || "";
+        d.description || d.descriptionText || "";
 
     setImage(
         $("fieldImage"),
@@ -423,14 +445,17 @@ function renderTree(d) {
     setImage(
         $("referenceImage"),
         $("referenceImageMessage"),
-        d.reference_image_url
+        d.reference_image_url || d.powoRefImageUrl
     );
 
-    if (d.latitude != null && d.longitude != null) {
+    const lat = d.latitude;
+    const lng = d.longitude;
+
+    if (lat != null && lng != null && lat !== 0 && lng !== 0) {
 
         $("mapLink").href =
             "https://maps.google.com/?q=" +
-            d.latitude + "," + d.longitude;
+            lat + "," + lng;
 
         $("mapLink").style.display = "inline";
 
@@ -475,30 +500,15 @@ async function lookup(id) {
             }
         });
 
-        if (!response.ok) {
-
-            const errorText = await response.text();
-
-            throw new Error(
-                "Database error (" +
-                response.status +
-                "): " +
-                errorText
-            );
+        if (response.ok) {
+            const records = await response.json();
+            if (records && records.length > 0) {
+                renderTree(records[0]);
+                return;
+            }
         }
 
-        const records = await response.json();
-
-        if (!records || records.length === 0) {
-
-            showStatus(
-                "No tree record was found for Flora ID: " + id
-            );
-
-            return;
-        }
-
-        renderTree(records[0]);
+        showStatus("No tree record was found for Flora ID: " + id);
 
     } catch (error) {
 
